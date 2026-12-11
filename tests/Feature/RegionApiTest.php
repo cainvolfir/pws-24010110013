@@ -3,12 +3,16 @@
 use App\Models\City;
 use App\Models\District;
 use App\Models\Province;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed();
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->withToken(auth('api')->login($admin));
 });
 
 it('lists cities sorted by code with pagination meta', function () {
@@ -34,7 +38,7 @@ it('lists cities of a province sorted by code', function () {
 it('returns 404 when listing cities of a missing province', function () {
     $this->getJson('/api/provinces/999999/cities')
         ->assertStatus(404)
-        ->assertJson(['message' => 'Data not found']);
+        ->assertJson(['message' => 'Data not found.']);
 });
 
 it('shows a city with its province relation', function () {
@@ -49,7 +53,7 @@ it('shows a city with its province relation', function () {
 it('returns 404 for a missing city', function () {
     $this->getJson('/api/cities/999999')
         ->assertStatus(404)
-        ->assertJson(['message' => 'Data not found']);
+        ->assertJson(['message' => 'Data not found.']);
 });
 
 it('creates a city', function () {
@@ -181,7 +185,7 @@ it('lists districts of a city sorted by code', function () {
 it('returns 404 when listing districts of a missing city', function () {
     $this->getJson('/api/cities/999999/districts')
         ->assertStatus(404)
-        ->assertJson(['message' => 'Data not found']);
+        ->assertJson(['message' => 'Data not found.']);
 });
 
 it('shows a district with its city relation', function () {
@@ -196,7 +200,7 @@ it('shows a district with its city relation', function () {
 it('returns 404 for a missing district', function () {
     $this->getJson('/api/districts/999999')
         ->assertStatus(404)
-        ->assertJson(['message' => 'Data not found']);
+        ->assertJson(['message' => 'Data not found.']);
 });
 
 it('creates a district', function () {
