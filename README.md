@@ -75,3 +75,72 @@ Semua request API menggunakan prefix `/api` dan header `Accept: application/json
 | Method | URL | Keterangan | Status Code |
 | :--- | :--- | :--- | :--- |
 | `DELETE` | `/api/provinces/{province}` | Ditolak jika provinsi masih memiliki data `cities` (`Province still has cities.`) | `204` / `404` / `409` |
+
+## Tugas 3: Mengamankan API Wilayah dengan JWT dan Hak Akses
+
+Semua endpoint wilayah (termasuk `GET`) wajib menyertakan header `Authorization: Bearer <token>` hasil login di `/api/auth/login`.
+
+### Akun Uji (Seeder)
+
+| Email | Password | Role |
+| :--- | :--- | :--- |
+| `admin@example.com` | `admin123` | `admin` |
+| `operator@example.com` | `operator123` | `operator` |
+| `user@example.com` | `user123` | `user` |
+
+Kolom `role` tidak termasuk `fillable`, sehingga tidak dapat diisi lewat mass assignment.
+
+### Gate dan Hak Akses per Role
+
+| Gate | Role yang diizinkan |
+| :--- | :--- |
+| `manage-provinces` | `admin` |
+| `manage-regions` | `admin`, `operator` |
+| `restore-regions` | `admin` |
+
+| Aksi | `admin` | `operator` | `user` | Tanpa token |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` provinces, cities, districts, nested | `200` | `200` | `200` | `401` |
+| `POST`/`PUT`/`PATCH`/`DELETE` provinces | `201`/`200`/`200`/`204` | `403` | `403` | `401` |
+| `POST`/`PUT`/`PATCH`/`DELETE` cities dan districts | `201`/`200`/`200`/`204` | `201`/`200`/`200`/`204` | `403` | `401` |
+| `POST` restore cities dan districts | `200` | `403` | `403` | `401` |
+
+Format error verbatim:
+
+- `401` tanpa token atau token rusak: `{"message": "Unauthenticated."}`
+- `403` role tidak berwenang: `{"message": "This action is unauthorized."}`
+
+### Endpoint Restore (khusus `admin`)
+
+| Method | URL | Keterangan | Status Code |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/cities/{id}/restore` | Aktifkan kembali kota/kabupaten yang di-soft delete; ditolak `409` jika provinsi induk terhapus (`Province is deleted.`) | `200` / `403` / `404` / `409` |
+| `POST` | `/api/districts/{id}/restore` | Aktifkan kembali kecamatan yang di-soft delete; ditolak `409` jika kota induk terhapus (`City is deleted.`) | `200` / `403` / `404` / `409` |
+
+Restore mengembalikan `404` `{"message": "Data not found."}` jika ID tidak ada atau data tidak sedang terhapus.
+
+### Contoh Respons Nyata
+
+Restore kota berhasil (`200 OK`):
+
+```json
+{"data":{"id":1,"province_id":3,"code":"34.01","name":"Kabupaten Kulon Progo","created_at":"2026-12-20T04:15:47.000000Z","updated_at":"2026-12-20T04:15:48.000000Z"}}
+```
+
+Restore kecamatan berhasil (`200 OK`):
+
+```json
+{"data":{"id":1,"city_id":1,"code":"34.01.01","name":"Temon","created_at":"2026-12-20T04:15:47.000000Z","updated_at":"2026-12-20T04:15:48.000000Z"}}
+```
+
+Restore kota ditolak karena provinsi induk terhapus (`409 Conflict`):
+
+```json
+{"message":"Province is deleted."}
+```
+
+Restore kecamatan ditolak karena kota induk terhapus (`409 Conflict`):
+
+```json
+{"message":"City is deleted."}
+```
