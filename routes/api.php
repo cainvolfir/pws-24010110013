@@ -25,7 +25,15 @@ Route::middleware('auth:api')->group(function () {
 
     Route::middleware('can:manage-provinces')->group(function () {
         Route::apiResource('provinces', ProvinceController::class)->except(['index', 'show']);
+    });
+
+    Route::middleware('can:manage-regions')->group(function () {
         Route::apiResource('cities', CityController::class)->except(['index', 'show']);
         Route::apiResource('districts', DistrictController::class)->except(['index', 'show']);
+    });
+
+    Route::middleware('can:restore-regions')->group(function () {
+        Route::post('cities/{id}/restore', [CityController::class, 'restore']);
+        Route::post('districts/{id}/restore', [DistrictController::class, 'restore']);
     });
 });
