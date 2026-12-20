@@ -13,5 +13,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('manage-provinces', fn (User $user) => $user->isAdmin());
+        Gate::define('manage-regions', fn (User $user) => $user->isAdmin() || $user->isOperator());
+        Gate::define('restore-regions', fn (User $user) => $user->isAdmin());
     }
 }
