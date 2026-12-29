@@ -144,3 +144,59 @@ Restore kecamatan ditolak karena kota induk terhapus (`409 Conflict`):
 ```json
 {"message":"City is deleted."}
 ```
+
+## Tugas 4: Audit Log, Dokumentasi Scramble, dan Pengujian Otomatis
+
+### Audit Log
+
+Perubahan data wilayah dicatat oleh `App\Observers\AuditObserver` yang dipasang lewat atribut `#[ObservedBy]` pada model `Province`, `City`, dan `District`. Event yang dicatat: `created`, `updated`, `deleted`, dan `restored`. Baris log ditulis ke channel `audit` (`storage/logs/audit-YYYY-MM-DD.log`, driver `daily`, retensi 90 hari, format JSON) dengan context `user_id`, `id`, dan `changes`.
+
+- Kolom teknis `id`, `created_at`, `updated_at`, dan `deleted_at` tidak ikut dicatat.
+- `updated` hanya mencatat kolom yang benar-benar berubah. Saat `restore()`, perubahan hanya pada `deleted_at`, jadi observer berhenti lebih awal dan tidak menulis baris `updated` tambahan.
+- `created` dan `restored` memakai `old: null`, `deleted` memakai `new: null`.
+- Seeder `ProvinceSeeder`, `CitySeeder`, dan `DistrictSeeder` memakai trait `WithoutModelEvents` sehingga `php artisan migrate:fresh --seed` tidak menghasilkan baris audit.
+- Setiap baris membawa `request_id` dari middleware `LogApiRequest`, sama dengan header respons `X-Request-Id`.
+
+Contoh nyata baris log `city.updated` dari test `test_updated_hanya_mencatat_kolom_yang_berubah`:
+
+```json
+{"message":"city.updated","context":{"user_id":1,"id":1,"changes":{"name":{"old":"Kabupaten Kulon Progo","new":"Kulon Progo Baru"}}},"level":200,"level_name":"INFO","channel":"testing","datetime":"2026-12-29T17:26:57.112522+00:00","extra":{"request_id":"02d554b6-5a9a-4f07-9df8-917719e475df"}}
+```
+
+Field `channel` bernilai `testing` karena baris di atas dihasilkan saat test dijalankan; di lingkungan lokal nilainya `local`.
+
+### Dokumentasi API dengan Scramble
+
+Dokumentasi interaktif tersedia di `/docs/api` setelah `php artisan serve`, dan spesifikasi OpenAPI 3.1 hasil export tersimpan di `api.json` (dibuat dengan `php artisan scramble:export`).
+
+- Seluruh 23 endpoint auth, province, city, dan district terdokumentasi dengan judul dan deskripsi berbahasa Indonesia.
+- `POST /api/auth/login` dan `POST /api/auth/refresh` ditandai publik; endpoint lain memakai bearer token (`auth:api`).
+- Parameter query `page` terdokumentasi pada lima endpoint daftar: `/api/provinces`, `/api/cities`, `/api/districts`, `/api/provinces/{province}/cities`, dan `/api/cities/{city}/districts`.
+- Respons `201` pada ketiga endpoint tambah data, `409` pada hapus province dan city, serta `404` dan `409` pada kedua endpoint restore.
+- `config/scramble.php` memuat deskripsi alur autentikasi (login, Bearer token, TTL 60 menit) dan tabel hak akses untuk role `admin`, `operator`, dan `user`.
+
+### Pengujian Otomatis
+
+Test memakai `RefreshDatabase` (SQLite in-memory) dan menyiapkan datanya sendiri, jadi tidak bergantung pada database lokal. Helper `captureLog()` dan `logLines()` ada di `tests/TestCase.php`.
+
+File test baru:
+
+| File | Cakupan |
+| :--- | :--- |
+| `tests/Feature/AuthTest.php` | login, pesan 401 yang sama untuk email/password salah, endpoint terlindungi, logout |
+| `tests/Feature/ProvinceApiTest.php` | baca, 404, 403 untuk user, 201 admin, 422, PUT vs PATCH, soft delete |
+| `tests/Feature/CityApiTest.php` | 401 tanpa token, baca dan nested, 403 user, tulis operator/admin, 422, hapus 409 |
+| `tests/Feature/DistrictApiTest.php` | 401 tanpa token, baca dan nested, 403 user, tulis operator/admin, 422 |
+| `tests/Feature/RestoreTest.php` | 401, 403 user dan operator, restore admin, 404, 409 induk terhapus |
+| `tests/Feature/AuditLogTest.php` | baris `created`/`updated`/`deleted`/`restored`, request ditolak, seeder, `request_id` |
+
+Hasil `php artisan test` (77 test, 583 assertion, semua lulus):
+
+```text
+{"tool":"pest","result":"passed","tests":77,"passed":77,"assertions":583,"duration_ms":1594}
+```
+
+Catatan: output di atas tercetak satu baris JSON karena integrasi Pest di lingkungan ini. Di terminal biasa ringkasannya tampil sebagai `Tests: 77 passed (583 assertions)`.
+
+_Sisipkan screenshot hasil `php artisan test` di sini jika diminta dosen._
+
