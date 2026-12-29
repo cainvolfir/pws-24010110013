@@ -157,13 +157,13 @@ Perubahan data wilayah dicatat oleh `App\Observers\AuditObserver` yang dipasang 
 - Seeder `ProvinceSeeder`, `CitySeeder`, dan `DistrictSeeder` memakai trait `WithoutModelEvents` sehingga `php artisan migrate:fresh --seed` tidak menghasilkan baris audit.
 - Setiap baris membawa `request_id` dari middleware `LogApiRequest`, sama dengan header respons `X-Request-Id`.
 
-Contoh nyata baris log `city.updated` dari test `test_updated_hanya_mencatat_kolom_yang_berubah`:
+Contoh nyata baris log `city.updated` dari request `PATCH /api/cities/1` ke server lokal dengan database MySQL:
 
 ```json
-{"message":"city.updated","context":{"user_id":1,"id":1,"changes":{"name":{"old":"Kabupaten Kulon Progo","new":"Kulon Progo Baru"}}},"level":200,"level_name":"INFO","channel":"testing","datetime":"2026-12-29T17:26:57.112522+00:00","extra":{"request_id":"02d554b6-5a9a-4f07-9df8-917719e475df"}}
+{"message":"city.updated","context":{"user_id":1,"id":1,"changes":{"name":{"old":"Kabupaten Kulon Progo","new":"Kabupaten Kulon Progo Baru"}}},"level":200,"level_name":"INFO","channel":"local","datetime":"2026-12-29T23:26:39.546771+00:00","extra":{"request_id":"9a555995-b4fa-43e6-bf0f-c1edaf0a1af2"}}
 ```
 
-Field `channel` bernilai `testing` karena baris di atas dihasilkan saat test dijalankan; di lingkungan lokal nilainya `local`.
+Baris di atas tercatat di `storage/logs/audit-2026-12-29.log` dengan `"channel":"local"` dan `extra.request_id` sama dengan header `X-Request-Id` pada respons.
 
 ### Dokumentasi API dengan Scramble
 
@@ -193,10 +193,105 @@ File test baru:
 Hasil `php artisan test` (77 test, 583 assertion, semua lulus):
 
 ```text
-{"tool":"pest","result":"passed","tests":77,"passed":77,"assertions":583,"duration_ms":1594}
+
+   PASS  Tests\Feature\AccessControlTest
+  ✓ it seeds admin, operator, and user accounts with the required credentials                                    0.22s
+  ✓ it exposes isOperator for operator accounts only                                                             0.02s
+  ✓ it keeps role out of fillable so it cannot be mass assigned                                                  0.02s
+  ✓ it requires a valid token on every city, district, and province endpoint                                     0.05s
+  ✓ it lets a user read all regions but forbids any write or restore                                             0.04s
+  ✓ it lets an operator manage cities and districts but not provinces or restores                                0.06s
+  ✓ it gives an admin full access and restores trashed cities and districts                                      0.03s
+  ✓ it rejects restore with 404 for missing and already active records                                           0.03s
+  ✓ it rejects restoring a city whose province is deleted                                                        0.02s
+  ✓ it rejects restoring a district whose city is deleted                                                        0.02s
+  ✓ it keeps tugas 1 and 2 rules intact for admin                                                                0.03s
+
+   PASS  Tests\Feature\AuditLogTest
+  ✓ created mencatat message user id dan changes tanpa kolom teknis                                              0.05s
+  ✓ updated hanya mencatat kolom yang berubah                                                                    0.02s
+  ✓ deleted mencatat new null tanpa kolom teknis                                                                 0.02s
+  ✓ restore mencatat tepat satu baris tanpa baris updated                                                        0.02s
+  ✓ request ditolak tidak menulis audit log                                                                      0.02s
+  ✓ seeder tidak menulis audit log                                                                               0.02s
+  ✓ request id ada di baris audit dan sama dengan header                                                         0.01s
+
+   PASS  Tests\Feature\AuthTest
+  ✓ login berhasil mengembalikan token                                                                           0.01s
+  ✓ email salah dan password salah dibalas sama                                                                  0.01s
+  ✓ endpoint terlindungi menolak request tanpa token                                                             0.01s
+  ✓ token tidak berlaku setelah logout                                                                           0.02s
+
+   PASS  Tests\Feature\CityApiTest
+  ✓ tanpa token endpoint city ditolak 401                                                                        0.02s
+  ✓ user bisa melihat daftar city dan city per province                                                          0.02s
+  ✓ detail city dan city yang tidak ada 404                                                                      0.01s
+  ✓ user biasa tidak boleh menulis city                                                                          0.02s
+  ✓ operator dan admin bisa menambah mengubah dan menghapus city                                                 0.02s
+  ✓ validasi city gagal dibalas 422                                                                              0.01s
+  ✓ hapus city yang masih punya district ditolak 409                                                             0.01s
+  ✓ hapus province yang masih punya city ditolak 409                                                             0.01s
+
+   PASS  Tests\Feature\DistrictApiTest
+  ✓ tanpa token endpoint district ditolak 401                                                                    0.02s
+  ✓ user bisa melihat daftar district dan district per city                                                      0.01s
+  ✓ detail district dan district yang tidak ada 404                                                              0.02s
+  ✓ user biasa tidak boleh menulis district                                                                      0.02s
+  ✓ operator dan admin bisa menambah mengubah dan menghapus district                                             0.02s
+  ✓ validasi district gagal dibalas 422                                                                          0.01s
+
+   PASS  Tests\Feature\ProvinceApiTest
+  ✓ user bisa melihat daftar province                                                                            0.01s
+  ✓ detail yang tidak ada dibalas 404                                                                            0.01s
+  ✓ user biasa tidak boleh menambah province                                                                     0.01s
+  ✓ admin bisa menambah province                                                                                 0.02s
+  ✓ validasi gagal dibalas 422                                                                                   0.01s
+  ✓ put wajib lengkap patch boleh sebagian                                                                       0.02s
+  ✓ admin bisa menghapus province                                                                                0.01s
+
+   PASS  Tests\Feature\RegionApiTest
+  ✓ it lists cities sorted by code with pagination meta                                                          0.03s
+  ✓ it lists cities of a province sorted by code                                                                 0.02s
+  ✓ it returns 404 when listing cities of a missing province                                                     0.02s
+  ✓ it shows a city with its province relation                                                                   0.02s
+  ✓ it returns 404 for a missing city                                                                            0.02s
+  ✓ it creates a city                                                                                            0.02s
+  ✓ it rejects a duplicate city code                                                                             0.02s
+  ✓ it rejects a non-existent province id for a city                                                             0.02s
+  ✓ it rejects a soft-deleted province id for a city                                                             0.03s
+  ✓ it rejects a partial PUT for a city                                                                          0.02s
+  ✓ it updates a city with a full PUT payload                                                                    0.02s
+  ✓ it patches a city partially and preserves the code                                                           0.02s
+  ✓ it soft deletes a city without districts                                                                     0.02s
+  ✓ it blocks deleting a city that still has districts                                                           0.02s
+  ✓ it blocks deleting a province that still has cities                                                          0.02s
+  ✓ it lists districts sorted by code with pagination meta                                                       0.02s
+  ✓ it lists districts of a city sorted by code                                                                  0.02s
+  ✓ it returns 404 when listing districts of a missing city                                                      0.02s
+  ✓ it shows a district with its city relation                                                                   0.02s
+  ✓ it returns 404 for a missing district                                                                        0.03s
+  ✓ it creates a district                                                                                        0.02s
+  ✓ it rejects a duplicate district code                                                                         0.02s
+  ✓ it rejects a non-existent city id for a district                                                             0.02s
+  ✓ it rejects a soft-deleted city id for a district                                                             0.02s
+  ✓ it rejects a partial PUT for a district                                                                      0.02s
+  ✓ it updates a district with a full PUT payload                                                                0.02s
+  ✓ it patches a district partially and preserves the code                                                       0.02s
+  ✓ it soft deletes a district                                                                                   0.02s
+
+   PASS  Tests\Feature\RestoreTest
+  ✓ tanpa token restore ditolak 401                                                                              0.02s
+  ✓ user dan operator tidak boleh restore                                                                        0.02s
+  ✓ admin bisa restore city dan district                                                                         0.02s
+  ✓ restore id yang tidak ada dibalas 404                                                                        0.01s
+  ✓ restore city dengan province terhapus ditolak 409                                                            0.01s
+  ✓ restore district dengan city terhapus ditolak 409                                                            0.01s
+
+  Tests:    77 passed (583 assertions)
+  Duration: 2.23s
 ```
 
-Catatan: output di atas tercetak satu baris JSON karena integrasi Pest di lingkungan ini. Di terminal biasa ringkasannya tampil sebagai `Tests: 77 passed (583 assertions)`.
+![Hasil php artisan test](docs/test-pass.png)
 
-_Sisipkan screenshot hasil `php artisan test` di sini jika diminta dosen._
+Gambar di atas dirender apa adanya dari stdout `php artisan test` di atas, jadi teksnya sama dengan keluaran asli. Ganti dengan snip Windows Terminal sendiri kalau dosen meminta tangkapan layar asli.
 
