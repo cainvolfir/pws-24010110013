@@ -56,14 +56,23 @@ return [
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
         'description' => <<<'MD'
-            REST API data province, city, dan district untuk praktikum Pemrograman Web Service.
+            REST API data wilayah Indonesia (province, city, dan district) untuk praktikum Pemrograman Web Service.
 
-            **Autentikasi:** login di `POST /auth/login`, lalu kirim token di header
-            `Authorization: Bearer <token>`. Token berlaku 60 menit.
+            **Autentikasi:** login di `POST /auth/login` untuk mendapat `access_token`, lalu kirim token di header
+            `Authorization: Bearer <token>`. Token berlaku 60 menit. Endpoint `POST /auth/login` dan
+            `POST /auth/refresh` bersifat publik.
 
-            **Hak akses:** semua user yang login boleh membaca. Menambah, mengubah,
-            dan menghapus province hanya untuk admin. City dan district boleh dikelola
-            admin dan operator. Memulihkan city dan district yang terhapus hanya untuk admin.
+            **Hak akses per role:**
+
+            | Aksi | admin | operator | user | tanpa token |
+            | --- | --- | --- | --- | --- |
+            | `GET` province, city, district, dan endpoint bertingkat | 200 | 200 | 200 | 401 |
+            | `POST`/`PUT`/`PATCH`/`DELETE` province | 201/200/200/204 | 403 | 403 | 401 |
+            | `POST`/`PUT`/`PATCH`/`DELETE` city dan district | 201/200/200/204 | 201/200/200/204 | 403 | 401 |
+            | `POST` restore city dan district | 200 | 403 | 403 | 401 |
+
+            **Aturan hapus:** province yang masih punya city dan city yang masih punya district ditolak `409`.
+            Restore ditolak `409` jika data induknya masih terhapus.
             MD,
     ],
 

@@ -7,6 +7,7 @@ use App\Http\Requests\ProvinceRequest;
 use App\Http\Resources\ProvinceResource;
 use App\Models\Province;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Dedoc\Scramble\Attributes\Response;
 
 class ProvinceController extends Controller
 {
@@ -63,6 +64,7 @@ class ProvinceController extends Controller
      *
      * Soft delete, hanya admin. Ditolak 409 jika province masih punya city.
      */
+    #[Response(409, 'Province masih memiliki city', type: 'array{message: string}')]
     public function destroy(Province $province)
     {
         // Tugas 1: province yang masih punya city tidak boleh dihapus
