@@ -51,11 +51,6 @@ class AuditLogTest extends TestCase
         ]);
     }
 
-    private function decode(string $line): array
-    {
-        return json_decode($line, true, flags: JSON_THROW_ON_ERROR);
-    }
-
     public function test_created_mencatat_message_user_id_dan_changes_tanpa_kolom_teknis(): void
     {
         $path = $this->captureLog('audit');
@@ -75,7 +70,7 @@ class AuditLogTest extends TestCase
             ->assertStatus(201)
             ->json('data');
 
-        $lines = array_map(fn ($line) => $this->decode($line), $this->logLines($path));
+        $lines = $this->logLines($path);
 
         $this->assertCount(3, $lines);
 
@@ -119,7 +114,7 @@ class AuditLogTest extends TestCase
             ->patchJson("/api/districts/{$district->id}", ['name' => 'Temon Baru'])
             ->assertStatus(200);
 
-        $lines = array_map(fn ($line) => $this->decode($line), $this->logLines($path));
+        $lines = $this->logLines($path);
 
         $this->assertCount(3, $lines);
 
@@ -147,7 +142,7 @@ class AuditLogTest extends TestCase
         $this->actingAs($this->admin, 'api')->deleteJson("/api/cities/{$city->id}")->assertStatus(204);
         $this->actingAs($this->admin, 'api')->deleteJson("/api/provinces/{$province->id}")->assertStatus(204);
 
-        $lines = array_map(fn ($line) => $this->decode($line), $this->logLines($path));
+        $lines = $this->logLines($path);
 
         $this->assertCount(3, $lines);
 
@@ -183,7 +178,7 @@ class AuditLogTest extends TestCase
             ->postJson("/api/cities/{$city->id}/restore")
             ->assertStatus(200);
 
-        $lines = array_map(fn ($line) => $this->decode($line), $this->logLines($path));
+        $lines = $this->logLines($path);
 
         $this->assertCount(1, $lines);
         $this->assertSame('city.restored', $lines[0]['message']);
@@ -201,7 +196,7 @@ class AuditLogTest extends TestCase
             ->postJson("/api/districts/{$district->id}/restore")
             ->assertStatus(200);
 
-        $lines = array_map(fn ($line) => $this->decode($line), $this->logLines($path));
+        $lines = $this->logLines($path);
 
         $this->assertCount(1, $lines);
         $this->assertSame('district.restored', $lines[0]['message']);
@@ -262,7 +257,7 @@ class AuditLogTest extends TestCase
         $lines = $this->logLines($path);
         $this->assertCount(1, $lines);
 
-        $log = $this->decode($lines[0]);
+        $log = $lines[0];
         $this->assertSame('province.created', $log['message']);
         $this->assertSame($requestId, $log['extra']['request_id']);
     }

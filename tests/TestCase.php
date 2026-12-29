@@ -4,36 +4,41 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Log;
+use Monolog\Formatter\JsonFormatter;
 
 abstract class TestCase extends BaseTestCase
 {
     /**
-     * Siapkan channel log untuk dibaca test dan kosongkan isinya.
+     * Arahkan channel log ke file sementara supaya log asli tidak tersentuh test.
      */
     protected function captureLog(string $channel): string
     {
+        $path = storage_path("logs/test-{$channel}.log");
+
+        @unlink($path);
+
+        config(["logging.channels.{$channel}" => [
+            'driver' => 'single',
+            'path' => $path,
+            'formatter' => JsonFormatter::class,
+        ]]);
+
         Log::forgetChannel($channel);
-
-        $path = storage_path("logs/{$channel}-".now()->format('Y-m-d').'.log');
-
-        if (file_exists($path)) {
-            file_put_contents($path, '');
-        }
 
         return $path;
     }
 
     /**
-     * Ambil baris log yang tidak kosong dari sebuah file log.
+     * Baca file log dan kembalikan tiap baris sebagai array hasil json_decode.
      */
     protected function logLines(string $path): array
     {
-        if (! file_exists($path)) {
+        if (! is_file($path)) {
             return [];
         }
 
-        $lines = preg_split('/\R/', (string) file_get_contents($path)) ?: [];
+        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
 
-        return array_values(array_filter($lines, fn ($line) => trim($line) !== ''));
+        return array_map(fn ($line) => json_decode($line, true), $lines);
     }
 }
