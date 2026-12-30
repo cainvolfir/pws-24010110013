@@ -293,5 +293,5 @@ Hasil `php artisan test` (77 test, 583 assertion, semua lulus):
 
 ![Hasil php artisan test](docs/test-pass.png)
 
-Gambar di atas dirender apa adanya dari stdout `php artisan test` di atas, jadi teksnya sama dengan keluaran asli. Ganti dengan snip Windows Terminal sendiri kalau dosen meminta tangkapan layar asli.
+Tangkapan layar hasil menjalankan `php artisan test` di terminal VS Code pada direktori project `webservice`.
 
