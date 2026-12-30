@@ -18,7 +18,7 @@ function tokenFor(string $email): string
     return auth('api')->login(User::where('email', $email)->firstOrFail());
 }
 
-it('seeds admin, operator, and user accounts with the required credentials', function () {
+test('menyiapkan akun admin, operator, dan user dengan kredensial sesuai ketentuan', function () {
     expect(User::where('email', 'admin@example.com')->firstOrFail()->role)->toBe('admin');
     expect(User::where('email', 'operator@example.com')->firstOrFail()->role)->toBe('operator');
     expect(User::where('email', 'user@example.com')->firstOrFail()->role)->toBe('user');
@@ -32,13 +32,13 @@ it('seeds admin, operator, and user accounts with the required credentials', fun
         ->assertJsonStructure(['access_token', 'token_type', 'expires_in']);
 });
 
-it('exposes isOperator for operator accounts only', function () {
+test('menampilkan isOperator hanya untuk akun operator', function () {
     expect(User::where('email', 'admin@example.com')->firstOrFail()->isOperator())->toBeFalse();
     expect(User::where('email', 'operator@example.com')->firstOrFail()->isOperator())->toBeTrue();
     expect(User::where('email', 'user@example.com')->firstOrFail()->isOperator())->toBeFalse();
 });
 
-it('keeps role out of fillable so it cannot be mass assigned', function () {
+test('tidak memasukkan role ke fillable agar tidak bisa diisi massal', function () {
     expect((new User)->getFillable())->not->toContain('role');
 
     $user = User::create([
@@ -52,7 +52,7 @@ it('keeps role out of fillable so it cannot be mass assigned', function () {
     expect($user->role)->toBe('user');
 });
 
-it('requires a valid token on every city, district, and province endpoint', function () {
+test('mewajibkan token valid di setiap endpoint city, district, dan province', function () {
     $province = Province::where('code', 'DIY')->firstOrFail();
     $city = City::where('code', '34.01')->firstOrFail();
     $district = District::where('code', '34.01.01')->firstOrFail();
@@ -95,7 +95,7 @@ it('requires a valid token on every city, district, and province endpoint', func
     }
 });
 
-it('lets a user read all regions but forbids any write or restore', function () {
+test('mengizinkan user membaca semua region tetapi menolak semua write dan restore', function () {
     $province = Province::where('code', 'DIY')->firstOrFail();
     $city = City::where('code', '34.01')->firstOrFail();
     $district = District::where('code', '34.01.01')->firstOrFail();
@@ -137,7 +137,7 @@ it('lets a user read all regions but forbids any write or restore', function () 
     expect(Province::where('code', 'XX')->exists())->toBeFalse();
 });
 
-it('lets an operator manage cities and districts but not provinces or restores', function () {
+test('mengizinkan operator mengelola city dan district tetapi bukan province maupun restore', function () {
     $province = Province::where('code', 'DIY')->firstOrFail();
     $city = City::where('code', '34.01')->firstOrFail();
     $district = District::where('code', '34.01.01')->firstOrFail();
@@ -209,7 +209,7 @@ it('lets an operator manage cities and districts but not provinces or restores',
     expect(Province::where('code', 'XX')->exists())->toBeFalse();
 });
 
-it('gives an admin full access and restores trashed cities and districts', function () {
+test('memberi admin akses penuh dan memulihkan city serta district yang terhapus', function () {
     $province = Province::where('code', 'DIY')->firstOrFail();
     $city = City::where('code', '34.01')->firstOrFail();
     $district = District::where('code', '34.01.01')->firstOrFail();
@@ -241,7 +241,7 @@ it('gives an admin full access and restores trashed cities and districts', funct
     expect(District::withTrashed()->find($district->id)->deleted_at)->toBeNull();
 });
 
-it('rejects restore with 404 for missing and already active records', function () {
+test('menolak restore dengan 404 untuk data yang tidak ada maupun yang masih aktif', function () {
     $token = tokenFor('admin@example.com');
 
     $this->withToken($token)->postJson('/api/cities/999999/restore')
@@ -268,7 +268,7 @@ it('rejects restore with 404 for missing and already active records', function (
         ->assertExactJson(['message' => 'Data not found.']);
 });
 
-it('rejects restoring a city whose province is deleted', function () {
+test('menolak restore city yang province-nya sudah dihapus', function () {
     $province = Province::where('code', 'DIY')->firstOrFail();
     $city = City::where('code', '34.01')->firstOrFail();
 
@@ -283,7 +283,7 @@ it('rejects restoring a city whose province is deleted', function () {
     $this->assertSoftDeleted('cities', ['id' => $city->id]);
 });
 
-it('rejects restoring a district whose city is deleted', function () {
+test('menolak restore district yang city-nya sudah dihapus', function () {
     $city = City::where('code', '34.01')->firstOrFail();
     $district = District::where('code', '34.01.01')->firstOrFail();
 
@@ -298,7 +298,7 @@ it('rejects restoring a district whose city is deleted', function () {
     $this->assertSoftDeleted('districts', ['id' => $district->id]);
 });
 
-it('keeps tugas 1 and 2 rules intact for admin', function () {
+test('menjaga aturan tugas 1 dan 2 tetap berlaku untuk admin', function () {
     $province = Province::where('code', 'DIY')->firstOrFail();
     $city = City::where('code', '34.01')->firstOrFail();
     $token = tokenFor('admin@example.com');

@@ -15,7 +15,7 @@ beforeEach(function () {
     $this->withToken(auth('api')->login($admin));
 });
 
-it('lists cities sorted by code with pagination meta', function () {
+test('menampilkan daftar city urut berdasarkan code beserta meta pagination', function () {
     $this->getJson('/api/cities')
         ->assertStatus(200)
         ->assertJsonStructure(['data', 'links', 'meta'])
@@ -25,7 +25,7 @@ it('lists cities sorted by code with pagination meta', function () {
         ->assertJsonPath('meta.per_page', 10);
 });
 
-it('lists cities of a province sorted by code', function () {
+test('menampilkan daftar city milik satu province urut berdasarkan code', function () {
     $diy = Province::where('code', 'DIY')->firstOrFail();
 
     $this->getJson("/api/provinces/{$diy->id}/cities")
@@ -35,13 +35,13 @@ it('lists cities of a province sorted by code', function () {
         ->assertJsonPath('data.4.code', '34.71');
 });
 
-it('returns 404 when listing cities of a missing province', function () {
+test('membalas 404 saat menampilkan city dari province yang tidak ada', function () {
     $this->getJson('/api/provinces/999999/cities')
         ->assertStatus(404)
         ->assertJson(['message' => 'Data not found.']);
 });
 
-it('shows a city with its province relation', function () {
+test('menampilkan detail city beserta relasi province-nya', function () {
     $city = City::where('code', '34.01')->firstOrFail();
 
     $this->getJson("/api/cities/{$city->id}")
@@ -50,13 +50,13 @@ it('shows a city with its province relation', function () {
         ->assertJsonPath('data.province.code', 'DIY');
 });
 
-it('returns 404 for a missing city', function () {
+test('membalas 404 untuk city yang tidak ada', function () {
     $this->getJson('/api/cities/999999')
         ->assertStatus(404)
         ->assertJson(['message' => 'Data not found.']);
 });
 
-it('creates a city', function () {
+test('membuat city baru', function () {
     $diy = Province::where('code', 'DIY')->firstOrFail();
 
     $this->postJson('/api/cities', [
@@ -70,7 +70,7 @@ it('creates a city', function () {
     $this->assertDatabaseHas('cities', ['code' => '34.99']);
 });
 
-it('rejects a duplicate city code', function () {
+test('menolak code city yang duplikat', function () {
     $diy = Province::where('code', 'DIY')->firstOrFail();
 
     $this->postJson('/api/cities', [
@@ -82,7 +82,7 @@ it('rejects a duplicate city code', function () {
         ->assertJsonValidationErrors('code');
 });
 
-it('rejects a non-existent province id for a city', function () {
+test('menolak province id yang tidak ada saat membuat city', function () {
     $this->postJson('/api/cities', [
         'province_id' => 999999,
         'code' => '34.98',
@@ -92,7 +92,7 @@ it('rejects a non-existent province id for a city', function () {
         ->assertJsonValidationErrors('province_id');
 });
 
-it('rejects a soft-deleted province id for a city', function () {
+test('menolak province id yang sudah di-soft delete saat membuat city', function () {
     $diy = Province::where('code', 'DIY')->firstOrFail();
     $diy->delete();
 
@@ -105,7 +105,7 @@ it('rejects a soft-deleted province id for a city', function () {
         ->assertJsonValidationErrors('province_id');
 });
 
-it('rejects a partial PUT for a city', function () {
+test('menolak PUT parsial untuk city', function () {
     $city = City::where('code', '34.01')->firstOrFail();
 
     $this->putJson("/api/cities/{$city->id}", ['name' => 'Only Name'])
@@ -113,7 +113,7 @@ it('rejects a partial PUT for a city', function () {
         ->assertJsonValidationErrors(['province_id', 'code']);
 });
 
-it('updates a city with a full PUT payload', function () {
+test('memperbarui city dengan payload PUT lengkap', function () {
     $city = City::where('code', '34.01')->firstOrFail();
 
     $this->putJson("/api/cities/{$city->id}", [
@@ -125,7 +125,7 @@ it('updates a city with a full PUT payload', function () {
         ->assertJsonPath('data.name', 'Kabupaten Kulon Progo Baru');
 });
 
-it('patches a city partially and preserves the code', function () {
+test('mengubah city sebagian dengan PATCH tanpa mengubah code', function () {
     $city = City::where('code', '34.01')->firstOrFail();
 
     $this->patchJson("/api/cities/{$city->id}", ['name' => 'Updated City'])
@@ -134,7 +134,7 @@ it('patches a city partially and preserves the code', function () {
         ->assertJsonPath('data.code', '34.01');
 });
 
-it('soft deletes a city without districts', function () {
+test('melakukan soft delete pada city yang tidak punya district', function () {
     $diy = Province::where('code', 'DIY')->firstOrFail();
     $city = City::create([
         'province_id' => $diy->id,
@@ -147,7 +147,7 @@ it('soft deletes a city without districts', function () {
     $this->assertSoftDeleted('cities', ['id' => $city->id]);
 });
 
-it('blocks deleting a city that still has districts', function () {
+test('menolak hapus city yang masih memiliki district', function () {
     $city = City::where('code', '34.01')->firstOrFail();
 
     $this->deleteJson("/api/cities/{$city->id}")
@@ -155,7 +155,7 @@ it('blocks deleting a city that still has districts', function () {
         ->assertJson(['message' => 'City still has districts.']);
 });
 
-it('blocks deleting a province that still has cities', function () {
+test('menolak hapus province yang masih memiliki city', function () {
     $diy = Province::where('code', 'DIY')->firstOrFail();
 
     $this->deleteJson("/api/provinces/{$diy->id}")
@@ -163,7 +163,7 @@ it('blocks deleting a province that still has cities', function () {
         ->assertJson(['message' => 'Province still has cities.']);
 });
 
-it('lists districts sorted by code with pagination meta', function () {
+test('menampilkan daftar district urut berdasarkan code beserta meta pagination', function () {
     $this->getJson('/api/districts')
         ->assertStatus(200)
         ->assertJsonStructure(['data', 'links', 'meta'])
@@ -172,7 +172,7 @@ it('lists districts sorted by code with pagination meta', function () {
         ->assertJsonPath('meta.per_page', 10);
 });
 
-it('lists districts of a city sorted by code', function () {
+test('menampilkan daftar district milik satu city urut berdasarkan code', function () {
     $city = City::where('code', '34.01')->firstOrFail();
 
     $this->getJson("/api/cities/{$city->id}/districts")
@@ -182,13 +182,13 @@ it('lists districts of a city sorted by code', function () {
         ->assertJsonPath('data.1.code', '34.01.02');
 });
 
-it('returns 404 when listing districts of a missing city', function () {
+test('membalas 404 saat menampilkan district dari city yang tidak ada', function () {
     $this->getJson('/api/cities/999999/districts')
         ->assertStatus(404)
         ->assertJson(['message' => 'Data not found.']);
 });
 
-it('shows a district with its city relation', function () {
+test('menampilkan detail district beserta relasi city-nya', function () {
     $district = District::where('code', '34.01.01')->firstOrFail();
 
     $this->getJson("/api/districts/{$district->id}")
@@ -197,13 +197,13 @@ it('shows a district with its city relation', function () {
         ->assertJsonPath('data.city.code', '34.01');
 });
 
-it('returns 404 for a missing district', function () {
+test('membalas 404 untuk district yang tidak ada', function () {
     $this->getJson('/api/districts/999999')
         ->assertStatus(404)
         ->assertJson(['message' => 'Data not found.']);
 });
 
-it('creates a district', function () {
+test('membuat district baru', function () {
     $city = City::where('code', '34.01')->firstOrFail();
 
     $this->postJson('/api/districts', [
@@ -217,7 +217,7 @@ it('creates a district', function () {
     $this->assertDatabaseHas('districts', ['code' => '34.01.99']);
 });
 
-it('rejects a duplicate district code', function () {
+test('menolak code district yang duplikat', function () {
     $city = City::where('code', '34.01')->firstOrFail();
 
     $this->postJson('/api/districts', [
@@ -229,7 +229,7 @@ it('rejects a duplicate district code', function () {
         ->assertJsonValidationErrors('code');
 });
 
-it('rejects a non-existent city id for a district', function () {
+test('menolak city id yang tidak ada saat membuat district', function () {
     $this->postJson('/api/districts', [
         'city_id' => 999999,
         'code' => '34.01.98',
@@ -239,7 +239,7 @@ it('rejects a non-existent city id for a district', function () {
         ->assertJsonValidationErrors('city_id');
 });
 
-it('rejects a soft-deleted city id for a district', function () {
+test('menolak city id yang sudah di-soft delete saat membuat district', function () {
     $city = City::where('code', '34.01')->firstOrFail();
     $city->delete();
 
@@ -252,7 +252,7 @@ it('rejects a soft-deleted city id for a district', function () {
         ->assertJsonValidationErrors('city_id');
 });
 
-it('rejects a partial PUT for a district', function () {
+test('menolak PUT parsial untuk district', function () {
     $district = District::where('code', '34.01.01')->firstOrFail();
 
     $this->putJson("/api/districts/{$district->id}", ['name' => 'Only Name'])
@@ -260,7 +260,7 @@ it('rejects a partial PUT for a district', function () {
         ->assertJsonValidationErrors(['city_id', 'code']);
 });
 
-it('updates a district with a full PUT payload', function () {
+test('memperbarui district dengan payload PUT lengkap', function () {
     $district = District::where('code', '34.01.01')->firstOrFail();
 
     $this->putJson("/api/districts/{$district->id}", [
@@ -272,7 +272,7 @@ it('updates a district with a full PUT payload', function () {
         ->assertJsonPath('data.name', 'Temon Baru');
 });
 
-it('patches a district partially and preserves the code', function () {
+test('mengubah district sebagian dengan PATCH tanpa mengubah code', function () {
     $district = District::where('code', '34.01.01')->firstOrFail();
 
     $this->patchJson("/api/districts/{$district->id}", ['name' => 'Updated District'])
@@ -281,7 +281,7 @@ it('patches a district partially and preserves the code', function () {
         ->assertJsonPath('data.code', '34.01.01');
 });
 
-it('soft deletes a district', function () {
+test('melakukan soft delete pada district', function () {
     $district = District::where('code', '34.01.01')->firstOrFail();
 
     $this->deleteJson("/api/districts/{$district->id}")->assertStatus(204);
