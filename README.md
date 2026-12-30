@@ -195,20 +195,20 @@ Hasil `php artisan test` (77 test, 583 assertion, semua lulus):
 ```text
 
    PASS  Tests\Feature\AccessControlTest
-  ✓ it seeds admin, operator, and user accounts with the required credentials                                    0.22s
-  ✓ it exposes isOperator for operator accounts only                                                             0.02s
-  ✓ it keeps role out of fillable so it cannot be mass assigned                                                  0.02s
-  ✓ it requires a valid token on every city, district, and province endpoint                                     0.05s
-  ✓ it lets a user read all regions but forbids any write or restore                                             0.04s
-  ✓ it lets an operator manage cities and districts but not provinces or restores                                0.06s
-  ✓ it gives an admin full access and restores trashed cities and districts                                      0.03s
-  ✓ it rejects restore with 404 for missing and already active records                                           0.03s
-  ✓ it rejects restoring a city whose province is deleted                                                        0.02s
-  ✓ it rejects restoring a district whose city is deleted                                                        0.02s
-  ✓ it keeps tugas 1 and 2 rules intact for admin                                                                0.03s
+  ✓ menyiapkan akun admin, operator, dan user dengan kredensial sesuai ketentuan                                 0.24s
+  ✓ menampilkan isOperator hanya untuk akun operator                                                             0.02s
+  ✓ tidak memasukkan role ke fillable agar tidak bisa diisi massal                                               0.03s
+  ✓ mewajibkan token valid di setiap endpoint city, district, dan province                                       0.05s
+  ✓ mengizinkan user membaca semua region tetapi menolak semua write dan restore                                 0.06s
+  ✓ mengizinkan operator mengelola city dan district tetapi bukan province maupun restore                        0.06s
+  ✓ memberi admin akses penuh dan memulihkan city serta district yang terhapus                                   0.03s
+  ✓ menolak restore dengan 404 untuk data yang tidak ada maupun yang masih aktif                                 0.03s
+  ✓ menolak restore city yang province-nya sudah dihapus                                                         0.02s
+  ✓ menolak restore district yang city-nya sudah dihapus                                                         0.02s
+  ✓ menjaga aturan tugas 1 dan 2 tetap berlaku untuk admin                                                       0.03s
 
    PASS  Tests\Feature\AuditLogTest
-  ✓ created mencatat message user id dan changes tanpa kolom teknis                                              0.05s
+  ✓ created mencatat message user id dan changes tanpa kolom teknis                                              0.02s
   ✓ updated hanya mencatat kolom yang berubah                                                                    0.02s
   ✓ deleted mencatat new null tanpa kolom teknis                                                                 0.02s
   ✓ restore mencatat tepat satu baris tanpa baris updated                                                        0.02s
@@ -224,7 +224,7 @@ Hasil `php artisan test` (77 test, 583 assertion, semua lulus):
 
    PASS  Tests\Feature\CityApiTest
   ✓ tanpa token endpoint city ditolak 401                                                                        0.02s
-  ✓ user bisa melihat daftar city dan city per province                                                          0.02s
+  ✓ user bisa melihat daftar city dan city per province                                                          0.01s
   ✓ detail city dan city yang tidak ada 404                                                                      0.01s
   ✓ user biasa tidak boleh menulis city                                                                          0.02s
   ✓ operator dan admin bisa menambah mengubah dan menghapus city                                                 0.02s
@@ -234,9 +234,9 @@ Hasil `php artisan test` (77 test, 583 assertion, semua lulus):
 
    PASS  Tests\Feature\DistrictApiTest
   ✓ tanpa token endpoint district ditolak 401                                                                    0.02s
-  ✓ user bisa melihat daftar district dan district per city                                                      0.01s
-  ✓ detail district dan district yang tidak ada 404                                                              0.02s
-  ✓ user biasa tidak boleh menulis district                                                                      0.02s
+  ✓ user bisa melihat daftar district dan district per city                                                      0.02s
+  ✓ detail district dan district yang tidak ada 404                                                              0.01s
+  ✓ user biasa tidak boleh menulis district                                                                      0.01s
   ✓ operator dan admin bisa menambah mengubah dan menghapus district                                             0.02s
   ✓ validasi district gagal dibalas 422                                                                          0.01s
 
@@ -246,49 +246,49 @@ Hasil `php artisan test` (77 test, 583 assertion, semua lulus):
   ✓ user biasa tidak boleh menambah province                                                                     0.01s
   ✓ admin bisa menambah province                                                                                 0.02s
   ✓ validasi gagal dibalas 422                                                                                   0.01s
-  ✓ put wajib lengkap patch boleh sebagian                                                                       0.02s
+  ✓ put wajib lengkap patch boleh sebagian                                                                       0.01s
   ✓ admin bisa menghapus province                                                                                0.01s
 
    PASS  Tests\Feature\RegionApiTest
-  ✓ it lists cities sorted by code with pagination meta                                                          0.03s
-  ✓ it lists cities of a province sorted by code                                                                 0.02s
-  ✓ it returns 404 when listing cities of a missing province                                                     0.02s
-  ✓ it shows a city with its province relation                                                                   0.02s
-  ✓ it returns 404 for a missing city                                                                            0.02s
-  ✓ it creates a city                                                                                            0.02s
-  ✓ it rejects a duplicate city code                                                                             0.02s
-  ✓ it rejects a non-existent province id for a city                                                             0.02s
-  ✓ it rejects a soft-deleted province id for a city                                                             0.03s
-  ✓ it rejects a partial PUT for a city                                                                          0.02s
-  ✓ it updates a city with a full PUT payload                                                                    0.02s
-  ✓ it patches a city partially and preserves the code                                                           0.02s
-  ✓ it soft deletes a city without districts                                                                     0.02s
-  ✓ it blocks deleting a city that still has districts                                                           0.02s
-  ✓ it blocks deleting a province that still has cities                                                          0.02s
-  ✓ it lists districts sorted by code with pagination meta                                                       0.02s
-  ✓ it lists districts of a city sorted by code                                                                  0.02s
-  ✓ it returns 404 when listing districts of a missing city                                                      0.02s
-  ✓ it shows a district with its city relation                                                                   0.02s
-  ✓ it returns 404 for a missing district                                                                        0.03s
-  ✓ it creates a district                                                                                        0.02s
-  ✓ it rejects a duplicate district code                                                                         0.02s
-  ✓ it rejects a non-existent city id for a district                                                             0.02s
-  ✓ it rejects a soft-deleted city id for a district                                                             0.02s
-  ✓ it rejects a partial PUT for a district                                                                      0.02s
-  ✓ it updates a district with a full PUT payload                                                                0.02s
-  ✓ it patches a district partially and preserves the code                                                       0.02s
-  ✓ it soft deletes a district                                                                                   0.02s
+  ✓ menampilkan daftar city urut berdasarkan code beserta meta pagination                                        0.02s
+  ✓ menampilkan daftar city milik satu province urut berdasarkan code                                            0.02s
+  ✓ membalas 404 saat menampilkan city dari province yang tidak ada                                              0.02s
+  ✓ menampilkan detail city beserta relasi province-nya                                                          0.02s
+  ✓ membalas 404 untuk city yang tidak ada                                                                       0.02s
+  ✓ membuat city baru                                                                                            0.02s
+  ✓ menolak code city yang duplikat                                                                              0.02s
+  ✓ menolak province id yang tidak ada saat membuat city                                                         0.02s
+  ✓ menolak province id yang sudah di-soft delete saat membuat city                                              0.02s
+  ✓ menolak PUT parsial untuk city                                                                               0.02s
+  ✓ memperbarui city dengan payload PUT lengkap                                                                  0.02s
+  ✓ mengubah city sebagian dengan PATCH tanpa mengubah code                                                      0.02s
+  ✓ melakukan soft delete pada city yang tidak punya district                                                    0.02s
+  ✓ menolak hapus city yang masih memiliki district                                                              0.02s
+  ✓ menolak hapus province yang masih memiliki city                                                              0.02s
+  ✓ menampilkan daftar district urut berdasarkan code beserta meta pagination                                    0.02s
+  ✓ menampilkan daftar district milik satu city urut berdasarkan code                                            0.02s
+  ✓ membalas 404 saat menampilkan district dari city yang tidak ada                                              0.02s
+  ✓ menampilkan detail district beserta relasi city-nya                                                          0.02s
+  ✓ membalas 404 untuk district yang tidak ada                                                                   0.03s
+  ✓ membuat district baru                                                                                        0.02s
+  ✓ menolak code district yang duplikat                                                                          0.02s
+  ✓ menolak city id yang tidak ada saat membuat district                                                         0.02s
+  ✓ menolak city id yang sudah di-soft delete saat membuat district                                              0.02s
+  ✓ menolak PUT parsial untuk district                                                                           0.02s
+  ✓ memperbarui district dengan payload PUT lengkap                                                              0.02s
+  ✓ mengubah district sebagian dengan PATCH tanpa mengubah code                                                  0.02s
+  ✓ melakukan soft delete pada district                                                                          0.02s
 
    PASS  Tests\Feature\RestoreTest
   ✓ tanpa token restore ditolak 401                                                                              0.02s
   ✓ user dan operator tidak boleh restore                                                                        0.02s
-  ✓ admin bisa restore city dan district                                                                         0.02s
+  ✓ admin bisa restore city dan district                                                                         0.01s
   ✓ restore id yang tidak ada dibalas 404                                                                        0.01s
   ✓ restore city dengan province terhapus ditolak 409                                                            0.01s
   ✓ restore district dengan city terhapus ditolak 409                                                            0.01s
 
   Tests:    77 passed (583 assertions)
-  Duration: 2.23s
+  Duration: 2.03s
 ```
 
 ![Hasil php artisan test](docs/test-pass.png)
